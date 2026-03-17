@@ -1,0 +1,51 @@
+\vspace {0.05in}
+\contentsline {chapter}{Authorship Statement}{i}{chapter*.2}%
+\contentsline {chapter}{Copyright Statement}{ii}{chapter*.3}%
+\contentsline {chapter}{Acknowledgements}{iii}{chapter*.4}%
+\contentsline {chapter}{Abstract}{iv}{chapter*.5}%
+\contentsline {chapter}{List of Figures}{vii}{chapter*.7}%
+\contentsline {chapter}{List of Tables}{viii}{chapter*.8}%
+\contentsline {chapter}{List of Abbreviations}{ix}{chapter*.9}%
+\contentsline {chapter}{\numberline {1}Introduction}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Sub-chapter One}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Sub-chapter Two}{3}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Sub-chapter Three}{4}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Sub-chapter Four}{5}{section.1.4}%
+\contentsline {section}{\numberline {1.5}Sub-chapter Five}{6}{section.1.5}%
+\contentsline {chapter}{\numberline {2}Literature Review}{8}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Introduction to Intelligent Transport Systems (ITS)}{8}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Evolution of Object Detection Architectures}{9}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Advancements in Multi-Object Tracking}{10}{section.2.3}%
+\contentsline {section}{\numberline {2.4}Vision-Based Vehicle Speed Estimation}{11}{section.2.4}%
+\contentsline {section}{\numberline {2.5}Lane-Specific Analysis and Behavior Monitoring}{12}{section.2.5}%
+\contentsline {section}{\numberline {2.6}Traffic Anomaly Detection Frameworks}{13}{section.2.6}%
+\contentsline {section}{\numberline {2.7}Model Ensembling for Enhanced Reliability}{14}{section.2.7}%
+\contentsline {section}{\numberline {2.8}Benchmark Datasets: The Role of CADP}{15}{section.2.8}%
+\contentsline {section}{\numberline {2.9}Explainable AI and Edge Computing Integration}{16}{section.2.9}%
+\contentsline {section}{\numberline {2.10}Multi-Modal Integration and Vision-Language Models}{17}{section.2.10}%
+\contentsline {section}{\numberline {2.11}Conclusion}{18}{section.2.11}%
+\contentsline {chapter}{\numberline {3}Research Methodology}{20}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Introduction To the Methodology}{20}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Data Engineering, Harmonisation, and Mathematical Balancing}{21}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Data Acquisition and Mathematical Camera Stabilisation}{24}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Spatial Perception: YOLOv11 and Implicit BoT-SORT Tracking}{25}{section.3.4}%
+\contentsline {section}{\numberline {3.5}GDPR Compliance via Gaussian Obfuscation}{26}{section.3.5}%
+\contentsline {section}{\numberline {3.6}3D Metric Reconstruction and Speed Estimation}{27}{section.3.6}%
+\contentsline {section}{\numberline {3.7}Kinematic Trajectory Smoothing via Kalman Filtering}{28}{section.3.7}%
+\contentsline {section}{\numberline {3.8}Spatiotemporal Kinetic Energy Mapping via Dense Optical Flow}{31}{section.3.8}%
+\contentsline {section}{\numberline {3.9}Deep Learning Anomaly Classification}{32}{section.3.9}%
+\contentsline {section}{\numberline {3.10}Asynchronous Dual-Threaded Architecture and System Integration}{33}{section.3.10}%
+\contentsline {subsection}{\numberline {3.10.1}The Primary Engine (Producer)}{33}{subsection.3.10.1}%
+\contentsline {subsection}{\numberline {3.10.2}The Asynchronous AI Worker (Consumer)}{33}{subsection.3.10.2}%
+\contentsline {section}{\numberline {3.11}Evaluation Metrics}{34}{section.3.11}%
+\contentsline {chapter}{\numberline {4}Analysis of Results and Discussion}{35}{chapter.4}%
+\contentsline {section}{\numberline {4.1}One}{35}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Two}{35}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Three}{35}{section.4.3}%
+\contentsline {chapter}{\numberline {5}Conclusions and Recommendations}{36}{chapter.5}%
+\contentsline {section}{\numberline {5.1}One}{36}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Two}{36}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Three}{36}{section.5.3}%
+\contentsline {chapter}{List of References}{37}{chapter*.19}%
+\contentsline {chapter}{Appendix \numberline {A}Introduction of Appendix}{43}{appendix.1.A}%
+\contentsline {chapter}{Appendix \numberline {B}Sample Code}{44}{appendix.1.B}%

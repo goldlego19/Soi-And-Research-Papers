@@ -6,16 +6,182 @@
 %\setlength{\parskip}{0.2in}
 %  (Actual work done and contribution, including literature survey)
 
+\section{Introduction To the Methodology}
+The rapid expansion of cities and more cars on the roads, our traditional Intelligent Transport Systems (ITS) are not state of the art anymore. The traditional ways of analysing traffic are by using inductive loop detectors and official watching and reporting traffic which in these times are really limited. They are inadequate in capturing the high-dimensional spatial contexts necessary to comprehensively understand complex lateral vehicle interactions and often exhibit prohibitive latency in responding to multi-vehicle collisions \cite{robles2021automatic, ahmed2023real, dong2019vehicle, aboah2021vision}.
 
-\section{One}
+To address these issues, modern researchers are turning to computer vision and deep learning to extract kinematic trajectories from Closed-Circuit Television (CCTV) networks, in that way avoiding the need for intrusive hardware installations \cite{arriffin2023vehicles, hua2018vehicle, natha2024scalable, adewopo2023ensemble}. However, exclusively vision-based deep learning presents the "black-box" issue. End-to-end neural networks hide their internal decision-making processes within complex weight matrices, making it hard to figure out why an alert for an anomaly was triggered \cite{aboah2021vision, liu2025hybrid}.
 
-It presents the chosen research methods and explains why these methods are effective. Percentage amount of words in section: 20 \% of Dissertation.
+This methodology outlines the architecture and mathematical framework of a hybrid vision-based pipeline devised for precise, interpretable, and traffic anomaly detection. The term “hybrid” signifies the integration of deterministic, physics-based spatial computations with probabilistic, deep learning-driven pattern recognition. By separating the perceptual task (object detection) from the analytical reasoning section (kinetic energy mapping), the system guarantees that each anomaly trigger can be traced to explicit physical principles or measurable visual evidence. The multi-threaded, headless video processing setup has been designed to address a range of complex real-world challenges, including noticeable camera instability, the stringent legal requirements imposed by the General Data Protection Regulation (GDPR) \cite{korshunov2019visual}, mathematical three-dimensional metric reconstruction \cite{macko2025efficient} and the heavy workload of running neural networks at high frame rates \cite{zheng2024bufferbloat}.
 
-\section{Two}
+\section{Data Engineering, Harmonisation, and Mathematical Balancing}
+The fundamental reliability of any vision-based anomaly detection system depends not only on the architectural design of the neural network but, more importantly, on the statistical distribution and quality of the training data. To adapt the deep learning components of this hybrid system, the methodology primarily incorporates the Car Accident Detection and Prediction (CADP) benchmark \cite{shah2018cadp}. The CADP dataset is widely recognised as a primary resource for evaluating surveillance-based approaches, offering 1,416 video clips sourced from real-world CCTV viewpoints \cite{shah2018cadp, ryu2023trajectory}. 
 
+Nonetheless, the CADP benchmark is almost all positive accident clips, which really tips the data balance, resulting in a significant skew in the data distribution. During the initial phase of data engineering, these videos were subjected to thorough manual annotation. This manual process was essential to accurately identify the exact frames of collisions and to refine the dataset by excluding unsuitable, low-resolution, or substantially obscured videos that could potentially introduce noise into the neural network. While this manual refinement substantially enhanced the spatial and temporal precision of the ground truth labels, partitioning this refined data for training and validation purposes resulted in a marked deficiency of “normal” baseline traffic frames.
 
-\section{Three}
+This scarcity of normal frames introduces a significant mathematical vulnerability known as class imbalance \cite{lyu2025bias}. In the field of deep learning, class imbalance markedly distorts the loss landscape. When a convolutional neural network is trained on a dataset in which anomalous frames vastly outnumber normal frames, the network’s core loss function, becomes predominantly affected by the gradients associated with the majority class. Formally, if the prior probability of an anomaly approaches 1.0 within the training dataset, the network attains the minimal possible loss by uniformly predicting an anomaly, thereby disregarding the essential visual features. This problem means there's a worryingly high chance of getting false alarms when the model is used in real-world contexts, where normal driving accounts for 99.9\% of all traffic \cite{lv2021localizing}. 
 
+The False Positive Rate is mathematically defined as:
+\begin{equation}
+FPR = \frac{FP}{FP + TN}
+\end{equation}
+Where FP means False Positives and TN stands for True Negatives. In traffic surveillance, a high False Positive Rate results in “alert fatigue,” thereby weakening the operational utility of the system for human operators who are required to manually verify each alert. To mathematically mitigate this bias and compel the network to learn realistic kinetic variations rather than exploiting statistical frequencies, the dataset necessitated accurate balancing \cite{lyu2025bias}. 
+
+To provide the essential influx of standard baseline frames, the methodology incorporated the Traffic Anomaly Detection (TAD) dataset. The TAD dataset comprises 500 high-definition video clips, offering roughly 25 hours of real-world traffic footage. Significantly, exactly half of the TAD dataset (250 videos) consists solely of normal, incident-free baseline driving. By integrating the standard frames from the TAD dataset with the manually annotated collision frames from the CADP dataset, the training distribution was synthetically stabilised. Equalising the dataset balances the prior probabilities ($P(A) \approx P(N)$), thereby shifting the model’s decision boundary to an optimal probabilistic separation. This compels the subsequent convolutional layers to optimise their weights solely based on the extracted spatio-temporal features, significantly reducing false positives and guaranteeing that the deep learning classifier activates exclusively in the presence of genuine kinetic anomalies.
+
+\begin{table}[ht]
+\centering
+\caption{Dataset Overview}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|p{3cm}|p{3.5cm}|p{4cm}|p{4cm}|}
+\hline
+\textbf{Dataset Constituent} & \textbf{Source Benchmark} & \textbf{Primary Content} & \textbf{Post-Processing Application} \\ \hline
+Anomalous Frames & CADP Dataset & Vehicle Collisions, Skidding & Manually annotated to extract exact impact frames. \\ \hline
+Normal Frames & TAD Dataset & Standard Traffic Flow & Integrated to supply baseline motion and balance $P(N)$. \\ \hline
+Validation Set & CADP \& TAD & Mixed Scenarios & Evaluated to ensure minimal False Positive Rate (FPR). \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Data Acquisition and Mathematical Camera Stabilisation}
+Real-world traffic cameras are exposed to physical disturbances such as wind shear, resulting in high-frequency camera oscillations. If left uncorrected, this instability compromises successive optical flow calculations by producing systemic false motion vectors. To address this issue, a comprehensive mathematical pre-processing layer is employed to achieve continuous video stabilisation. 
+
+The stabilisation module uses the Oriented FAST and Rotated BRIEF (ORB) feature extraction algorithm \cite{rublee2011orb}, chosen because it's quick, works well with rotations, and performs efficiently on real-time edge hardware \cite{rublee2011orb}. ORB employs the Features from Accelerated Segment Test (FAST) technique to detect high contrast keypoints within the frame. To ensure rotational invariance, it computes the intensity centroid of the local region using geometric moments:
+\begin{equation}
+m_{pq} = \sum_{x,y \in S} x^p y^q I(x,y)
+\end{equation}
+The primary orientation angle $\theta$ of the keypoint is established via the arctangent function:
+\begin{equation}
+\theta = \arctan(m_{01}, m_{10})
+\end{equation}
+The algorithm produces a binary descriptor guided by a rotation matrix $R_\theta$, maximising variance to ensure highly discriminative feature matching. Since feature matching often results in false outliers, such as locking onto moving vehicles rather than the background, the Random Sample Consensus (RANSAC) algorithm is incorporated. RANSAC non-deterministically estimates an optimal $3 \times 3$ affine homography matrix, $H$, which maps the coordinates of the target image to those of the reference image:
+\begin{equation}
+\begin{bmatrix} s x' \\ s y' \\ s \end{bmatrix} = \begin{bmatrix} h_{11} & h_{12} & h_{13} \\ h_{21} & h_{22} & h_{23} \\ h_{31} & h_{32} & h_{33} \end{bmatrix} \begin{bmatrix} x \\ y \\ 1 \end{bmatrix}
+\end{equation}
+By picking out the static background inliers and then applying the inverse affine matrix to the current frame, the pipeline basically cancels out any camera shake from the environment, giving a steady view for the next modules.
+
+\section{Spatial Perception: YOLOv11 and Implicit BoT-SORT Tracking}
+After the visual data has been mathematically stabilised, the pipeline moves on to locating and constantly recognising road users in the area. This essential stage is governed by the state-of-the-art YOLOv11 (You Only Look Once) deep learning architecture \cite{lin2024deep, khanam2024yolov11}. As the most recent iteration within a lineage of highly successful single-stage detectors, YOLOv11 approaches object detection as one combined regression task. It directly maps image pixels to bounding box coordinates and class probabilities concurrently, thereby entirely circumventing the heavy computational load that comes with two-stage region proposal networks \cite{zhang2024research, hussain2023yolo}.
+
+The deliberate choice of YOLOv11 over its predecessor models is warranted by its advanced structural improvements, especially the addition of the C3k2 (Cross Stage Partial with kernel size 2) block and the new C2PSA (Convolutional Block with Parallel Spatial Attention) module \cite{khanam2024yolov11}. The C3k2 block substitutes traditional components with a more computationally efficient bottleneck design, using two smaller convolutions instead of one big one. This architectural modification significantly enhances the speed of feature extraction whilst preserving deep feature aggregation across the network’s spatial pyramid. Basically, YOLOv11 can run with fewer parameters without losing any of that mean Average Precision (mAP) \cite{khanam2024yolov11}.
+
+More importantly, for wide-angle traffic surveillance, the C2PSA module adds a parallel spatial attention mechanism within the network's backbone and neck components. This mathematical layer produces an attention map that significantly emphasises pertinent spatial regions while systematically reducing background noise. This mechanism can be expressed as:
+\begin{equation}
+\text{2PSA}(x) = x \times \text{SpatialAttention}(x) + x
+\end{equation}
+This mechanism considerably expands the receptive field of the network, allowing it to differentiate distant, heavily occluded vehicles from intricate background objects such as central reservation barriers, cast shadows of trees, or regions of varying illumination \cite{lin2024deep, khanam2024yolov11}.
+
+\section{GDPR Compliance via Gaussian Obfuscation}
+To ensure strict compliance with the General Data Protection Regulation (GDPR) \cite{korshunov2019visual}, the pipeline implements an automated obfuscation layer instantly upon the generation of bounding boxes, thereby guaranteeing that no personally identifiable information (PII) is processed. Since simple pixelation can be easily reconstructed in attacks \cite{korshunov2019visual}, the system employs a targeted Gaussian Blur algorithm. The convolution operation functions as a highly effective low-pass filter:
+\begin{equation}
+G(x,y) = \frac{1}{2\pi\sigma^2} e^{-\frac{x^2+y^2}{2\sigma^2}}
+\end{equation}
+By running this kernel over the tracked bounding box coordinates, the algorithm eradicates high-frequency identifiable details while maintaining the geometric shape and kinematic integrity necessary for the next steps in speed calculation.
+
+\section{3D Metric Reconstruction and Speed Estimation}
+Getting precise speed measurements of vehicles from a single 2D camera feed is complex because you lose all the depth info (Z-axis), making it an inherently challenging problem \cite{dong2019vehicle, hua2018vehicle}. A vehicle moving laterally across the upper portion of the frame (representing distant objects) appears to traverse fewer pixels per second compared to a vehicle moving at the identical speed near the bottom of the frame (closer proximity).
+
+To fix this optical distortion and figure out the real-world speed, the method builds a proportional 3D environment using techniques like Inverse Perspective Mapping (IPM) and Perspective Transformation \cite{arriffin2023vehicles, macko2025efficient}. The main mathematical aim of the perspective transformation is to distort the oblique, forward-facing perspective of the CCTV camera into a top-down, "bird’s-eye view" of the road surface. By explicitly delineating a perfectly two-dimensional road surface, with the altitude axis assumed to be zero (Z=0), the geometric correlation between the two-dimensional image plane coordinates and the corresponding real-world spatial coordinates can be precisely modelled utilizing a global $3 \times 3$ homography matrix \cite{arriffin2023vehicles, macko2025efficient}. This matrix is obtained by mapping a minimum of four established, non-collinear reference points, such as lane markings or road boundaries with known physical distances and mapping them from the image view to a flat, mathematically corrected target plane. 
+
+Upon the calculation of the homography matrix $H$, the bottom-centre coordinates $(x, y)$ of each tracked vehicle's bounding box, representing the physical contact point with the road surface, are projected into the corrected metric coordinate space $(x', y')$:
+\begin{equation}
+\begin{bmatrix} x' \\ y' \\ w' \end{bmatrix} = \begin{bmatrix} h_{11} & h_{12} & h_{13} \\ h_{21} & h_{22} & h_{23} \\ h_{31} & h_{32} & h_{33} \end{bmatrix} \begin{bmatrix} x \\ y \\ 1 \end{bmatrix}
+\end{equation}
+The real-time speed of a tracked identity is then found by measuring the Euclidean displacement of these transformed coordinates $(x'/w', y'/w')$ over a known temporal interval ($\Delta t$), which is constrained by the precise frame rate (FPS) of the camera \cite{arriffin2023vehicles, hua2018vehicle}.
+
+\section{Kinematic Trajectory Smoothing via Kalman Filtering}
+Despite the high accuracy of YOLOv11, minor sub-pixel variations in the bounding box regressions result in slight jittering of the tracked centroid between successive frames. In metric space, a single-pixel fluctuation can correspond to substantial variation in instantaneous speed, thus causing raw velocity calculations between frames to be markedly unstable. To effectively ease this sensor noise and precisely recover the true, smooth kinematic trajectory of the vehicle, the pipeline employs a discrete, multi-dimensional Kalman filter \cite{kalman1960new}.
+
+The state-space model parameterises the vehicle’s dynamic state vector at time $k$ as $\mathbf{x}_k = [x, y, v_x, v_y]^T$, encompassing both position and velocity. The filter functions through two continuous phases: prediction and update. 
+
+During the prediction phase, the system moves the previous state forward in accordance with Newtonian equations of motion, utilising the state transition matrix $A$, while also estimating the error covariance matrix $P_k$ \cite{kalman1960new}:
+\begin{equation}
+\mathbf{x}_{k|k-1} = A \mathbf{x}_{k-1|k-1}
+\end{equation}
+\begin{equation}
+P_{k|k-1} = A P_{k-1|k-1} A^T + Q
+\end{equation}
+Here, $Q$ denotes the process noise covariance, which basically considers the unpredictability in the driver’s actions, such as sudden acceleration or abrupt braking. 
+
+In the next update phase, the filter combines the new visual measurement $\mathbf{z}_k$ obtained from the YOLOv11 IPM projection. It calculates the Kalman Gain $K_k$, which functions as a highly adaptable mathematical weighting factor that decides how much to trust the physical model’s prediction versus the new sensor data \cite{kalman1960new}:
+\begin{equation}
+K_k = P_{k|k-1} C^T (C P_{k|k-1} C^T + R)^{-1}
+\end{equation}
+Where $R$ is the measurement noise covariance, representing the statistical variance associated with the jitter in bounding box pixels. The state vector and its covariance are then tuned out in the best way possible using the Kalman Gain:
+\begin{equation}
+\mathbf{x}_{k|k} = \mathbf{x}_{k|k-1} + K_k (\mathbf{z}_k - C \mathbf{x}_{k|k-1})
+\end{equation}
+\begin{equation}
+P_{k|k} = (I - K_k C) P_{k|k-1}
+\end{equation}
+This ongoing cycle makes sure the final calculated speed is a mathematically solid estimate of the vehicle’s real-world speed, thereby delivering highly reliable data for lane-specific congestion analysis and the detection of sudden deceleration anomalies.
+
+\begin{table}[ht]
+\centering
+\caption{Kalman Filter State-Space Variables}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|c|l|p{6.5cm}|}
+\hline
+\textbf{Variable} & \textbf{Matrix Designation} & \textbf{Physical Interpretation in Pipeline} \\ \hline
+$\mathbf{x}_k$ & State Vector & The true spatial position $(x,y)$ and velocity $(v_x,v_y)$ of the vehicle. \\ \hline
+$A$ & State Transition Matrix & Newtonian physics model predicting where the car will be in the next frame. \\ \hline
+$P_k$ & Error Covariance & The mathematical uncertainty of the current state estimate. \\ \hline
+$Q$ & Process Noise Covariance & Unpredictability in driver actions (acceleration/braking). \\ \hline
+$R$ & Measurement Noise Covariance & The variance in the YOLOv11 bounding box pixel jitter. \\ \hline
+$K_k$ & Kalman Gain & The optimal mathematical weighting between the prediction and visual measurement. \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Spatiotemporal Kinetic Energy Mapping via Dense Optical Flow}
+While bounding boxes offer individual trajectories, they do not encompass the overall severity and the chaotic spatial dynamics characteristic of collisions \cite{singh2025surveillance}. To quantify this unstructured motion, the system uses the Gunnar Farnebäck Dense Optical Flow algorithm \cite{farneback2003two}. Unlike sparse methods, Farnebäck calculates a unique movement vector for every pixel, thereby capturing raw kinetic signatures without incurring the computational complexity associated with advanced transformer-based temporal models \cite{farneback2003two, singh2025surveillance}. 
+
+The algorithm uses quadratic polynomials to roughly model the local area around pixels in consecutive frames:
+\begin{equation}
+f_1(\mathbf{x}) \approx \mathbf{x}^T A_1 \mathbf{x} + \mathbf{b}_1^T \mathbf{x} + c_1
+\end{equation}
+Equating the coefficients of the translated polynomial in the second frame directly yields the precise displacement field $\mathbf{d}$ \cite{farneback2003two}:
+\begin{equation}
+f_2(\mathbf{x}) = f_1(\mathbf{x} - \mathbf{d}) \approx (\mathbf{x} - \mathbf{d})^T A_1 (\mathbf{x} - \mathbf{d}) + \mathbf{b}_1^T (\mathbf{x} - \mathbf{d}) + c_1
+\end{equation}
+To prevent peripheral kinetic noise from overwhelming the classifier, a static Region of Interest (ROI) mask is utilised to enforce a zero value on flow vectors originating outside the carriageway boundaries. The raw Cartesian vectors $(u,v)$ are then turned into the HSV (Hue, Saturation, Value) colour space. The angular direction determines the Hue, whilst the Euclidean magnitude defines the Value, turning unseen kinetic energy into a bright, colourful heatmap showing movement over space and time.
+
+\section{Deep Learning Anomaly Classification}
+The HSV-encoded optical flow heatmaps serve as the primary input for the Deep Learning Anomaly Classifier, which is initiated upon the ResNet-18 convolutional architecture \cite{he2016deep}. This structure enables the network to identify movement patterns rather than exclusively static object appearances, thereby enhancing its performance across various fields. ResNet-18 offers improvements on how accurate it is at classifying and how quickly it can do the job, which makes it great for low-latency edge deployment \cite{oluwadamilola2026traffic}.
+
+The ResNet residual block incorporates a shortcut connection designed to alleviate the vanishing gradient problem, compelling the layers to learn a residual mapping $F(\mathbf{x}) = H(\mathbf{x}) - \mathbf{x}$ \cite{he2016deep}. The resulting output is as follows:
+\begin{equation}
+\mathbf{y} = F(\mathbf{x}, \{W_i\}) + \mathbf{x}
+\end{equation}
+During training on the balanced CADP/TAD dataset, the model utilises the Focal Loss function to effectively penalise false positives in borderline scenarios (e.g., heavy braking) \cite{lin2020focal, oluwadamilola2026traffic}. Focal Loss adaptively adjusts the loss in accordance with prediction confidence:
+\begin{equation}
+FL(p_t) = -\alpha_t (1 - p_t)^\gamma \log(p_t)
+\end{equation}
+During live deployment, the system depends on an empirically determined temporal threshold. Should the ResNet-18 predicted probability of an accident consistently exceed $\tau \geq 0.80$ across a specified number of consecutive frames, the system initiates a critical incident alert \cite{aboah2021vision, adewopo2023ensemble}.
+
+\section{Asynchronous Dual-Threaded Architecture and System Integration}
+Mixing up object detection, optical flow, and deep learning one after the other would slow things down badly because of the Python Global Interpreter Lock (GIL). However, as both OpenCV and PyTorch explicitly release the GIL during intensive C++ matrix operations, true hardware concurrency is attainable through a dual-threaded asynchronous architecture \cite{zheng2024bufferbloat}. The system partitions the substantial computational workload into two independent domains.
+
+\subsection{The Primary Engine (Producer)}
+Performs continuous video acquisition, implements ORB/RANSAC stabilisation, executes YOLOv11 tracking, applies GDPR obfuscation, and computes Farnebäck dense optical flow. It converts the flow data into HSV tensors and enqueues them into a thread-safe FIFO queue \cite{zheng2024bufferbloat}.
+
+\subsection{The Asynchronous AI Worker (Consumer)}
+Retrieves the HSV tensors and dedicates 100\% of its processing time to conducting the intensive ResNet-18 inference. To guarantee zero-latency predictions, a strict "frame-dropping" queue logic (with a buffer size of one) has been implemented. If the AI Worker is busy when a new frame comes in, the old one gets dropped \cite{zheng2024bufferbloat}. Ultimately, the system is designed as a "headless" renderer, with GUI overlays entirely disabled to direct all available hardware bandwidth towards AI inference and matrix computations.
+
+\section{Evaluation Metrics}
+To rigorously validate the pipeline, an extensive framework of quantitative metrics has been established. Spatial accuracy is assessed using mAP@0.5. The fidelity of Kalman-smoothed speed estimations is quantified through the Mean Absolute Error (MAE) in comparison to ground-truth radar data. The predictive capability of the anomaly classification module is evaluated using the Time-to-Accident (TTA) metric \cite{shah2018cadp, ryu2023trajectory}, which measures the precise temporal interval between the system's alert ($\tau \geq 0.80$) and the occurrence of the physical collision. Hardware efficiency is determined by the maximum Frames Per Second (FPS) achievable and the End-to-End Latency.
+
+\begin{table}[ht]
+\centering
+\caption{Evaluation Metrics Framework}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|p{4.5cm}|p{5cm}|p{4.5cm}|}
+\hline
+\textbf{Metric Category} & \textbf{Assessment Criteria} & \textbf{Key Performance Indicator (KPI)} \\ \hline
+Object Detection & Spatial Accuracy \& Recall & mAP@0.5, F1-Score \\ \hline
+Kinematic Tracking & Velocity Error Margin & Mean Absolute Error (km/h) \\ \hline
+Anomaly Classification & Incident Recognition Reliability & Total Accuracy (\%), False Positive Rate (FPR) \\ \hline
+Predictive Capability & Early Warning Responsiveness & Time-to-Accident (TTA) \\ \hline
+System Optimisation & Real-time Throughput & Frames Per Second (FPS), End-to-End Latency (ms) \\ \hline
+\end{tabular}
+\end{table}
 
 %=== END OF CHAPTER THREE ===
 \end{spacing}

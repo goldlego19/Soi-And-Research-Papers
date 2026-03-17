@@ -1,0 +1,94 @@
+This is BibTeX, Version 0.99e
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+Reallocating 'name_of_file' (item size: 1) to 23 items.
+A level-1 auxiliary file: Front/01_coverpage.aux
+Reallocating 'name_of_file' (item size: 1) to 24 items.
+A level-1 auxiliary file: Front/02_authorship.aux
+Reallocating 'name_of_file' (item size: 1) to 23 items.
+A level-1 auxiliary file: Front/03_copyright.aux
+Reallocating 'name_of_file' (item size: 1) to 29 items.
+A level-1 auxiliary file: Front/04_Acknowledgement.aux
+Reallocating 'name_of_file' (item size: 1) to 22 items.
+A level-1 auxiliary file: Front/05_Abstract.aux
+Reallocating 'name_of_file' (item size: 1) to 27 items.
+A level-1 auxiliary file: Front/06_Abbreviations.aux
+Reallocating 'name_of_file' (item size: 1) to 29 items.
+A level-1 auxiliary file: Sections/01_Introduction.aux
+Reallocating 'name_of_file' (item size: 1) to 33 items.
+A level-1 auxiliary file: Sections/02_LiteratureReview.aux
+Reallocating 'name_of_file' (item size: 1) to 28 items.
+A level-1 auxiliary file: Sections/03_Methodology.aux
+Reallocating 'name_of_file' (item size: 1) to 42 items.
+A level-1 auxiliary file: Sections/04_AnalysisResultsDiscussion.aux
+Reallocating 'name_of_file' (item size: 1) to 43 items.
+A level-1 auxiliary file: Sections/05_ConclusionsRecommendations.aux
+Reallocating 'name_of_file' (item size: 1) to 9 items.
+The style file: IEEEtran.bst
+Reallocating 'name_of_file' (item size: 1) to 15 items.
+Reallocating 'name_of_file' (item size: 1) to 25 items.
+A level-1 auxiliary file: Sections/06_Appendix.aux
+Reallocating 'singl_function' (item size: 4) to 100 items.
+Reallocating 'singl_function' (item size: 4) to 100 items.
+Reallocating 'singl_function' (item size: 4) to 100 items.
+Reallocating 'wiz_functions' (item size: 4) to 6000 items.
+Reallocating 'singl_function' (item size: 4) to 100 items.
+Database file #1: Ref/References.bib
+Warning--I didn't find a database entry for "ronneberger2015unet"
+Warning--I didn't find a database entry for "latex2e"
+Warning--I didn't find a database entry for "smith2020deep"
+-- IEEEtran.bst version 1.14 (2015/08/26) by Michael Shell.
+-- http://www.michaelshell.org/tex/ieeetran/bibtex/
+-- See the "IEEEtran_bst_HOWTO.pdf" manual for usage information.
+Warning--empty journal in zhang2024research
+Warning--empty journal in ahmed2023real
+Warning--empty journal in arriffin2023vehicles
+Warning--empty journal in hua2018vehicle
+Warning--empty journal in macko2025efficient
+Warning--empty journal in kim2019vehicle
+Warning--empty journal in aboah2021vision
+Warning--empty journal in huang2019intelligent
+
+Done.
+You've used 36 entries,
+            4087 wiz_defined-function locations,
+            1043 strings with 14513 characters,
+and the built_in function-call counts, 21759 in all, are:
+= -- 1800
+> -- 524
+< -- 107
++ -- 274
+- -- 113
+* -- 1102
+:= -- 3667
+add.period$ -- 74
+call.type$ -- 36
+change.case$ -- 36
+chr.to.int$ -- 222
+cite$ -- 44
+duplicate$ -- 1671
+empty$ -- 1742
+format.name$ -- 137
+if$ -- 4902
+int.to.chr$ -- 0
+int.to.str$ -- 36
+missing$ -- 293
+newline$ -- 179
+num.names$ -- 36
+pop$ -- 694
+preamble$ -- 1
+purify$ -- 0
+quote$ -- 2
+skip$ -- 1647
+stack$ -- 0
+substring$ -- 598
+swap$ -- 1219
+text.length$ -- 33
+text.prefix$ -- 0
+top$ -- 5
+type$ -- 36
+warning$ -- 8
+while$ -- 76
+width$ -- 38
+write$ -- 407
+(There were 11 warnings)
